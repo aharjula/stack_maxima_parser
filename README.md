@@ -16,6 +16,9 @@ Early days for this lib, expect new features as needs arise.
 
 Changelog:
  
+ - 0.1.11 comments are kept in a fragment without statements (the first one was lost) and
+   right after the last statement (`a:1;/* x */`); comments, strings and whitespace that
+   span lines end on their last line (`endline` was the start line)
  - 0.1.10 `StackMaximaToken::split` (an operator directly followed by a prefix operator,
    as in `a^-b`) gives both parts their own positions: the first part ended a column too
    late, the second started a byte too late, and neither had its own length

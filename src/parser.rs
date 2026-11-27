@@ -1414,7 +1414,9 @@ impl StackMaximaParser {
 								// Always create extra list at the end for tail comments.
 								let mut post: Vec<MPNode> = Vec::new();
 								for com in &comments {
-									if com.position.startbyte > endoflaststatement {
+									// `>=`: a comment may start right where the last statement ends
+									// (`a:1;/* x */`), or at byte 0 when there are no statements.
+									if com.position.startbyte >= endoflaststatement {
 										post.push(com.clone());
 									}
 								}

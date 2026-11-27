@@ -1,3 +1,4 @@
+use stack_maxima_parser::lexer::StackMaximaLexer;
 use stack_maxima_parser::parser::{StackMaximaParser, MPNode, MPNodeType, StackStringUsage};
 
 
@@ -1014,4 +1015,44 @@ fn keyword_logic_ops() {
                                                                    *   | ID: c
 ";
 	assert_eq!(debug, debug_target);
+}
+
+/// All comments of the Root, in source order.
+fn root_comments(src: &str) -> (usize, Vec<MPNode>) {
+	let mut parser = StackMaximaParser::new_no_insertions();
+	parser.collect_comments = true;
+	let root = parser.parse(src.to_string()).expect("parses");
+	if let MPNodeType::Root(statements, pre, internal) = root.value {
+		let mut all: Vec<MPNode> = pre.into_iter().chain(internal).flatten().collect();
+		all.sort_by_key(|c| c.position.startbyte);
+		(statements.len(), all)
+	} else {
+		panic!("Not a root object.");
+	}
+}
+
+#[test]
+fn comments_without_statements_are_kept() {
+	let (n, cs) = root_comments("/* one */");
+	assert_eq!((n, cs.len()), (0, 1));
+	let (n, cs) = root_comments("/* one */\n/* @assume x is R; */\n");
+	assert_eq!((n, cs.len()), (0, 2));
+	assert_eq!(cs[0].position.startbyte, 0);
+}
+
+#[test]
+fn a_comment_touching_the_last_statement_is_kept() {
+	let (n, cs) = root_comments("a:1;/* x */");
+	assert_eq!((n, cs.len()), (1, 1));
+}
+
+#[test]
+fn multiline_tokens_end_on_their_last_line() {
+	let (_, cs) = root_comments("/* A\n * B\n * C */\nx:1;");
+	assert_eq!((cs[0].position.startline, cs[0].position.endline), (1, 3));
+	let mut lexer = StackMaximaLexer::new("\"a\nb\"  \n\n  x".to_string());
+	let s = lexer.next_token().unwrap();
+	assert_eq!((s.startline, s.endline), (1, 2));
+	let ws = lexer.next_token().unwrap();
+	assert_eq!((ws.startline, ws.endline), (2, 4));
 }

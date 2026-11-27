@@ -726,11 +726,13 @@ impl StackMaximaLexer {
                     match cn.c {
                         '"' => {
                             length += 1;
+							token.endline = cn.line;
 							token.endcolumn = cn.column;
                             token.endbyte = cn.byte + cn.c.len_utf8();
                             break;
                         },
                         '\\' => {
+                            token.endline = cn.line;
                             token.endcolumn = cn.column;
                             token.endbyte = cn.byte + cn.c.len_utf8();
                             c = self.popc();
@@ -745,11 +747,13 @@ impl StackMaximaLexer {
                                         // In Maxima "strings" only the case of newline after a \ is special, all others are interpereted as if that \ was not there and as if the second char had no other role.
                                         '\n' => {
                                             length += 1;
+                                            token.endline = cn.line;
                                             token.endcolumn = cn.column;
                                             token.endbyte = cn.byte + cn.c.len_utf8();
                                         },
                                         _ => {
                                             length += 1;
+                                            token.endline = cn.line;
                                             token.endcolumn = cn.column;
                             				token.endbyte = cn.byte + cn.c.len_utf8();
                                             value.push(cn.c);
@@ -760,6 +764,7 @@ impl StackMaximaLexer {
                         },
                         _ => {
                             value.push(cn.c);
+                            token.endline = cn.line;
                             token.endcolumn = cn.column;
                             token.endbyte = cn.byte + cn.c.len_utf8();
                             length += 1;
@@ -881,6 +886,7 @@ impl StackMaximaLexer {
                         c if is_space(c) => {
                             token.length += 1;
                             value.push(cn.c);
+                            token.endline = cn.line;
                             token.endcolumn = cn.column;
                         	token.endbyte = cn.byte + cn.c.len_utf8();
                         },
@@ -911,6 +917,7 @@ impl StackMaximaLexer {
                     match c1.c {
                         '*' => {
                             token.length += 1;
+                            token.endline = c1.line;
                             token.endcolumn = c1.column;
                             token.endbyte = c1.byte + c1.c.len_utf8();
                             c = self.popc();
@@ -923,6 +930,7 @@ impl StackMaximaLexer {
                                     match c2.c {
                                         '/' => {
                                             token.length += 1;
+                            				token.endline = c2.line;
                             				token.endcolumn = c2.column;
                         					token.endbyte = c2.byte + c2.c.len_utf8();
                                             break;
@@ -937,6 +945,7 @@ impl StackMaximaLexer {
                         },
                         _ => {
                             token.length += 1;
+                            token.endline = c1.line;
                             token.endcolumn = c1.column;
                         	token.endbyte = c1.byte + c1.c.len_utf8();
                             value.push(c1.c);
